@@ -4,41 +4,100 @@ Una API web desarrollada en **C# con .NET** diseñada para gestionar contactos. 
 
 ## Características Principales
 
-*   **Autenticación JWT:** Endpoints asegurados mediante tokens portadores (Bearer Tokens).
-*   **Minimal APIs y Controladores:** Se combinan los nuevos Minimal APIs junto con el enrutamiento clásico de Controladores.
-*   **Swagger (OpenAPI):** Una interfaz gráfica amigable para documentar y probar directamente la API, configurada correctamente para soportar tokens de seguridad.
-*   **Arquitectura:** Construida bajo las últimas especificaciones de C# 10+.
+*   **Autenticación JWT:** Endpoints asegurados mediante tokens portadores (`Bearer`).
+*   **Swagger:** Documentación y pruebas directas desde el navegador.
+*   **CRUD completo de contactos:** Crear, leer, editar y eliminar contactos.
+*   **Password hashing seguro:** El login usa contraseñas almacenadas como hash con PBKDF2 + SHA512.
 
 ## Requisitos
 
-*   [SDK de .NET](https://dotnet.microsoft.com/download) (Compatible con el framework establecido en el `.csproj`).
-*   Tu IDE o editor favorito (Visual Studio, Rider, VS Code).
+*   [SDK de .NET](https://dotnet.microsoft.com/download) compatible con .NET 10.
+*   Editor de código (Visual Studio, VS Code, Rider, etc.).
 
-## Cómo Iniciar
+## Cómo iniciar
 
-1.  Abre una terminal y colócate en la raíz del proyecto (`ApiContactos`).
-2.  Restaura los paquetes NuGet y compila la solución usando:
+1.  Abre una terminal y sitúate en la carpeta del proyecto:
+    ```bash
+    cd "ApiContactos"
+    ```
+2.  Compila el proyecto:
     ```bash
     dotnet build
     ```
-3.  Inicia el servidor local de desarrollo con:
+3.  Ejecuta la API:
     ```bash
     dotnet run
     ```
-4.  Abre tu navegador y dirígete a `https://localhost:<puerto>/swagger` (revisa la consola para ver qué puerto asignó .NET) para interactuar con la consola de Swagger.
+4.  Abre Swagger en el navegador:
+    ```text
+    https://localhost:<puerto>/swagger
+    ```
 
-## Autenticación
+## Autenticación JWT
 
-Para probar los endpoints protegidos dentro de la consola de Swagger, deberás generar un token válido.
+1.  Llama a `POST /api/auth/login` con el body:
+    ```json
+    {
+      "usuarioNombre": "admin",
+      "password": "1234"
+    }
+    ```
+2.  Copia el token JWT devuelto en la respuesta.
+3.  En Swagger, haz clic en **Authorize** y pega solo el token.
 
-1.  Dirígete al endpoint de **Login**: `POST /api/auth/login`
-2.  Ingresa las siguientes credenciales para desarrollo:
-    *   **UsuarioNombre:** `admin`
-    *   **Password:** `1234`
-3.  Copia el token JWT proporcionado en la respuesta.
-4.  Dirígete a la parte superior de la página de Swagger, da clic en **"Authorize"** e ingresa la palabra `Bearer ` seguida de un espacio y luego pega tu token (ej. `Bearer eyJhbG...`).
+### Ejemplo de JWT generado
 
-## Endpoints Notables de Ejemplo
+```text
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9....
+```
 
-*   `POST /api/auth/login`: Usado para obtener el token de autenticación.
-*   `GET /minimal/contactos`: Una ruta Minimal API rápida para listar todos los contactos en el sistema.
+## Endpoints del CRUD de Contactos
+
+Todos los endpoints del controlador de contactos están bajo la ruta base:
+
+```text
+/api/contacto
+```
+
+*   `GET /api/contacto`
+    * Lista todos los contactos.
+*   `GET /api/contacto/{id}`
+    * Obtiene un contacto por su ID.
+*   `POST /api/contacto/add`
+    * Crea un nuevo contacto.
+    * Ejemplo de body:
+      ```json
+      {
+        "nombre": "Ana",
+        "apellido": "Gomez",
+        "telefono": "3511111111",
+        "email": "ana@email.com"
+      }
+      ```
+*   `PUT /api/contacto/edit/{id}`
+    * Actualiza un contacto existente.
+    * Usa el ID de la URL y envía el objeto completo en el body.
+*   `DELETE /api/contacto/delete/{id}`
+    * Elimina un contacto por su ID.
+
+## Notas importantes
+
+*   El endpoint de login es el único que no requiere token.
+*   Para usar los endpoints de contactos, primero hay que obtener el JWT y autorizar en Swagger.
+*   El `id` en el cuerpo de `PUT /api/contacto/edit/{id}` no es necesario, ya que la ruta define el recurso.
+
+## Datos iniciales
+
+El proyecto arranca con estos datos en memoria:
+
+*   `admin` / `1234` (usuario para login)
+*   Contactos de ejemplo:
+    * ID 1: Ana Gómez
+    * ID 2: Luis Pérez
+
+## Cómo entregar
+
+*   Eliminar las carpetas `bin` y `obj` antes de crear el ZIP.
+*   Incluir una captura de pantalla de Swagger funcionando.
+*   Incluir un ejemplo de JWT generado.
+*   Opcional: subir el proyecto a un repositorio como GitHub o GitLab.
