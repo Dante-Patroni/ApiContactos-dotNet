@@ -109,5 +109,9 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
+//Minimal API para obtener todos los contactos sin autenticación (solo para pruebas)
+app.MapGet("/minimal/contactos", (ContactoService service) =>
+    Results.Ok(service.ObtenerTodos()));
+    
 // Inicia la aplicación
 app.Run();

@@ -7,12 +7,37 @@ Una API web desarrollada en **C# con .NET** diseñada para gestionar contactos. 
 *   **Autenticación JWT:** Endpoints asegurados mediante tokens portadores (`Bearer`).
 *   **Swagger:** Documentación y pruebas directas desde el navegador.
 *   **CRUD completo de contactos:** Crear, leer, editar y eliminar contactos.
+*   **Minimal API:** Endpoint adicional usando la sintaxis de Minimal APIs de .NET.
 *   **Password hashing seguro:** El login usa contraseñas almacenadas como hash con PBKDF2 + SHA512.
+*   **Almacenamiento en memoria:** Los datos se almacenan en listas en memoria (sin base de datos). Al reiniciar la aplicación, los datos vuelven al estado inicial.
 
 ## Requisitos
 
 *   [SDK de .NET](https://dotnet.microsoft.com/download) compatible con .NET 10.
 *   Editor de código (Visual Studio, VS Code, Rider, etc.).
+
+## Estructura del proyecto
+
+```
+ApiContactos/
+├── Controllers/
+│   ├── AuthController.cs        # Endpoint de login (POST /api/auth/login)
+│   └── ContactosController.cs   # CRUD de contactos (/api/contacto)
+├── DataBase/
+│   └── UsuarioDbExtensions.cs   # Datos iniciales en memoria (usuarios y contactos)
+├── Helpers/
+│   ├── PasswordHasher.cs        # Hash y verificación de contraseñas (PBKDF2 + SHA512)
+│   └── TokenProvider.cs         # Generación de tokens JWT
+├── Models/
+│   ├── Contacto.cs              # Modelo de contacto
+│   ├── LoginUsuario.cs          # DTO para el login
+│   └── Usuario.cs               # Modelo de usuario
+├── Services/
+│   ├── AuthService.cs           # Lógica de autenticación
+│   └── ContactoService.cs       # Lógica CRUD de contactos
+├── appsettings.json             # Configuración general (JWT, etc.)
+└── Program.cs                   # Punto de entrada y configuración de middleware
+```
 
 ## Cómo iniciar
 
@@ -51,13 +76,16 @@ Una API web desarrollada en **C# con .NET** diseñada para gestionar contactos. 
 eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9....
 ```
 
-## Endpoints del CRUD de Contactos
+## Endpoints
 
-Todos los endpoints del controlador de contactos están bajo la ruta base:
+### Minimal API (sin autenticación)
 
-```text
-/api/contacto
-```
+*   `GET /minimal/contactos`
+    * Lista todos los contactos sin necesidad de token JWT.
+
+### CRUD de Contactos (requieren token JWT)
+
+Todos los endpoints del controlador están bajo la ruta base `/api/contacto`:
 
 *   `GET /api/contacto`
     * Lista todos los contactos.
@@ -80,11 +108,17 @@ Todos los endpoints del controlador de contactos están bajo la ruta base:
 *   `DELETE /api/contacto/delete/{id}`
     * Elimina un contacto por su ID.
 
+### Autenticación
+
+*   `POST /api/auth/login`
+    * Endpoint público para obtener el token JWT.
+
 ## Notas importantes
 
-*   El endpoint de login es el único que no requiere token.
+*   El endpoint de login y el minimal API son los únicos que no requieren token.
 *   Para usar los endpoints de contactos, primero hay que obtener el JWT y autorizar en Swagger.
 *   El `id` en el cuerpo de `PUT /api/contacto/edit/{id}` no es necesario, ya que la ruta define el recurso.
+*   Los datos **no persisten** entre reinicios: la aplicación usa almacenamiento en memoria.
 
 ## Datos iniciales
 
